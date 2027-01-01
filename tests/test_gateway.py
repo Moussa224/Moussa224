@@ -209,6 +209,11 @@ def fake_gateway(monkeypatch):
         server.close()
 
 
+def sent_key(headers):
+    """La clé reçue par la passerelle, qu'elle soit dans `x-api-key` ou en `Bearer` (selon la version du SDK)."""
+    return headers.get("x-api-key") or headers.get("authorization", "").removeprefix("Bearer ")
+
+
 def test_a_conversation_with_a_tool_call_goes_through_the_gateway(fake_gateway):
     server = fake_gateway(
         ([{"type": "tool_use", "id": "t1", "name": "calculate", "input": {"expression": "6*7"}}], "tool_use"),
@@ -222,8 +227,7 @@ def test_a_conversation_with_a_tool_call_goes_through_the_gateway(fake_gateway):
     assert "".join(streamed) == "Ça fait 42." and used == ["calculate"]
     first, second = server.received
     assert first["path"] == "/v1/messages"
-    assert first["headers"]["x-api-key"] == "freellmapi-locale"
-    assert first["headers"]["authorization"] == "Bearer freellmapi-locale"
+    assert sent_key(first["headers"]) == "freellmapi-locale"
     assert SECRET not in json.dumps(first["headers"])  # la vraie clé Anthropic reste chez soi
     body = first["body"]
     assert body["model"] == gateway.DEFAULT_MODEL and body["stream"] is True

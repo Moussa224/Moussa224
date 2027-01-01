@@ -53,5 +53,6 @@ def make_client(url: str) -> anthropic.Anthropic:
             f"Il manque la clé de la passerelle : définissez {KEY_VARIABLE} "
             "(FreeLLMAPI, bouton « Copier la clé API »)."
         )
-    # La clé est donnée sous les deux formes : le SDK ne va pas chercher d'autres identifiants dans l'environnement.
-    return anthropic.Anthropic(base_url=url, api_key=key, auth_token=key)
+    # Un identifiant explicite suffit : le SDK ne consulte alors pas ANTHROPIC_API_KEY ni ANTHROPIC_AUTH_TOKEN.
+    # (Il ne faut pas en passer deux : les versions récentes du SDK le refusent.)
+    return anthropic.Anthropic(base_url=url, api_key=key)
